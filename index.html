@@ -1,0 +1,193 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>♥︎ 오늘의 당신의 남자친구 ♥︎</title>
+  <style>
+    body {
+      font-family: 'Pretendard', sans-serif;
+      background: linear-gradient(135deg, #ffe6f2, #e6dfff);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      height: 100vh;
+      margin: 0;
+      text-align: center;
+    }
+    h1 {
+      font-size: 2rem;
+      color: #d63384;
+      margin-bottom: 20px;
+    }
+    .roulette {
+      background: white;
+      border: 3px solid #d63384;
+      border-radius: 20px;
+      padding: 30px;
+      width: 340px;
+      box-shadow: 0 8px 16px rgba(0,0,0,0.1);
+    }
+    .result {
+      margin: 20px 0;
+      font-size: 1.3rem;
+      font-weight: 600;
+      color: #333;
+      min-height: 3em;
+    }
+    .result img {
+      width: 280px;
+      border-radius: 15px;
+      margin-bottom: 15px;
+    }
+    .quote {
+      font-size: 1.2rem;
+      font-weight: 700;
+      color: #d63384;
+      margin: 10px 0;
+    }
+    .name {
+      font-size: 1rem;
+      font-weight: 500;
+      color: #444;
+    }
+    button {
+      padding: 10px 20px;
+      border: none;
+      border-radius: 10px;
+      background: #d63384;
+      color: white;
+      font-size: 1rem;
+      cursor: pointer;
+      transition: background 0.3s;
+    }
+    button:hover {
+      background: #a91f66;
+    }
+    .typing {
+      border-right: .1em solid #d63384;
+      white-space: nowrap;
+      overflow: hidden;
+    }
+    .bounce {
+      animation: bounce 0.6s ease-in-out infinite;
+    }
+    @keyframes bounce {
+      0%, 100% { transform: translateY(0); }
+      50% { transform: translateY(-5px); }
+    }
+  </style>
+</head>
+<body>
+  <h1>♥︎ 오늘의 당신의 남자친구 ♥︎</h1>
+  <div class="roulette">
+    <div class="result" id="result">룰렛을 돌려보세요!</div>
+    <button onclick="spinRoulette()">룰렛 돌리기</button>
+  </div>
+
+  <!-- 음악 & 효과음 -->
+  <audio id="bgm" src="bgm.mp3" loop></audio>
+  <audio id="resultSound" src="https://www.soundjay.com/buttons/beep-07.mp3"></audio>
+
+  <script>
+    const resultDiv = document.getElementById('result');
+    const bgm = document.getElementById('bgm');
+    const resultSound = document.getElementById('resultSound');
+
+    const results = [
+      {name: "엔시티 위시 시온", img: "https://thumbnews.nateimg.co.kr/view610///news.nateimg.co.kr/orgImg/se/2024/04/04/2D7S4QFHBH_1.jpg"},
+      {name: "엔시티 위시 유우시", img: "https://thumbnews.nateimg.co.kr/view610///news.nateimg.co.kr/orgImg/se/2024/07/21/2DBTT40IU0_1.jpg"},
+      {name: "엔시티 위시 리쿠", img: "https://wimg.heraldcorp.com/upcontent/ncms/2024/04/09/202404091222554471166_20240409122350_01.jpg"},
+      {name: "엔시티 위시 사쿠야", img: "https://biz.chosun.com/resizer/v2/EATRXC5R5P63EJOVJNN34HV2TQ.jpg?auth=98c036b9794803ed27fcc6a91ec58a6cd3aca22fbabf4a4aabaf887f9a1c551b&width=530&height=709&smart=true"},
+      {name: "엔시티 위시 재희", img: "https://img.hankyung.com/photo/202403/03.36132093.1.jpg"},
+      {name: "라이즈 소희", img: "https://img.hankyung.com/photo/202502/03.39593123.1.jpg"},
+      {name: "라이즈 성찬", img: "https://newsimg.sedaily.com/2023/08/19/29TGV850K3_1.jpg"},
+      {name: "라이즈 은석", img: "https://newsimg.sedaily.com/2023/08/19/29TGUVE6K4_1.jpg"},
+      {name: "피원하모니 기호", img: "https://cdn.mhnse.com/news/photo/202306/196573_198852_1425.jpg"},
+      {name: "피원하모니 인탁", img: "https://photo.newsen.com/news_photo/2023/10/13/202310131607063510_1.jpg"},
+      {name: "루네이트 진수", img: "https://thumbnews.nateimg.co.kr/view610///news.nateimg.co.kr/orgImg/sh/2024/03/13/6856940_1071921_4922.jpg"},
+      {name: "루네이트 카엘", img: "https://newsimg-hams.hankookilbo.com/2024/09/17/7df9871b-d486-4b4b-9b31-9548b0abe6ee.jpg"},
+      {name: "코르티스 건호", img: "https://thumbnews.nateimg.co.kr/view610///news.nateimg.co.kr/orgImg/tr/2025/08/18/a9d12679-512d-4949-87bb-ed1c910f389b.jpg"},
+      {name: "코르티스 성현", img: "https://thumbnews.nateimg.co.kr/view610///news.nateimg.co.kr/orgImg/ni/2025/08/18/250818155431449_w.jpg"},
+      {name: "타잔", img: "https://t1.daumcdn.net/news/202506/23/xportsnews/20250623151636739kxsx.jpg"},
+      {name: "조우찬", img: "https://t1.daumcdn.net/news/202507/08/newsen/20250708123433072gzbv.jpg"},
+      {name: "오빤 어때?", img: "https://news.nateimg.co.kr/orgImg/jn/2023/07/10/78cf5c37f24ae6.jpg"},
+      {name: "엔시티위시 료", img: "https://cdn.hankooki.com/news/photo/202403/141311_192788_1709532041.jpg"},
+      {name: "에이스 준희", img: "https://pimg.mk.co.kr/news/cms/202411/20/news-p.v1.20241120.a44dec4960f04feb96c6cc7a95538f86_P1.jpg"},
+      {name: "원어스 시온", img: "https://thumbnews.nateimg.co.kr/view610///news.nateimg.co.kr/orgImg/hk/2023/05/08/03.33384254.1.jpg"},
+      {name: "엔시티드림 지성", img: "https://thumbnews.nateimg.co.kr/view610///news.nateimg.co.kr/orgImg/nn/2023/08/19/202308191125553510_1.jpg"},
+      {name: "보넥도 이한", img: "https://photo.newsen.com/news_photo/2024/09/06/202409060936431510_1.jpg"},
+      {name: "엔시티드림 제노", img: "https://cdn.entermedia.co.kr/news/photo/202110/27771_51435_5047.jpg"},
+      {name: "엔시티드림 런쥔", img: "https://photo.newsen.com/news_photo/2023/09/07/202309071336043510_1.jpg"},
+      {name: "엔시티 127 도영", img: "https://newsimg.sedaily.com/2024/04/04/2D7S5K7P4D_1.jpg"},
+      {name: "엔시티 127 유타", img: "https://cdn.mhnse.com/news/photo/202402/255324_273923_4428.jpg"},
+      {name: "앤팀 유마", img: "https://photo.newsen.com/news_photo/2024/06/02/202406020833033510_1.jpg"},
+      {name: "앤팀 마키", img: "https://photo.newsen.com/news_photo/2024/08/05/202408050115303510_1.jpg"},
+      {name: "앤팀 의주", img: "https://thumbnews.nateimg.co.kr/view610///news.nateimg.co.kr/orgImg/nn/2024/06/21/202406211935063510_1.jpg"},
+      {name: "앤팀 니콜라스", img: "https://thumbnews.nateimg.co.kr/view610///news.nateimg.co.kr/orgImg/nn/2025/06/13/202506131922013510_1.jpg"}
+    ];
+
+    const quotes = [
+      "\"하... 사랑해\"",
+      "\"결혼하자\"",
+      "\"오늘만 남자친구인 건 싫어\"",
+      "\"뽀뽀해주세요\"",
+      "\"우땨땨\"",
+      "\"섹시큐티낸시 앙\"",
+      "\"아이시테루요\"",
+      "\"좋냐 애기야? ㅋㅋ\"",
+      "\"똑똑~\"",
+      "\"같이 걷자 난 다 궁금해\""
+    ];
+
+    function typeText(text, callback) {
+      let i = 0;
+      resultDiv.innerHTML = "";
+      resultDiv.classList.add("bounce");
+      const interval = setInterval(() => {
+        resultDiv.innerHTML = text.substring(0, i+1);
+        i++;
+        if (i === text.length) {
+          clearInterval(interval);
+          setTimeout(callback, 300);
+        }
+      }, 80);
+    }
+
+    function spinRoulette() {
+      let elapsed = 0;
+      const messages = ["오늘 당신의 남자친구는...", "오늘 당신의 운명은..."];
+      bgm.currentTime = 0;
+      bgm.play();
+
+      function loop() {
+        const msg = messages[elapsed % messages.length];
+        typeText(msg, () => {
+          if (elapsed < 6000) {
+            elapsed += 1500;
+            loop();
+          } else {
+            showResult();
+          }
+        });
+      }
+      loop();
+    }
+
+    function showResult() {
+      const randomResult = results[Math.floor(Math.random() * results.length)];
+      const randomQuote = quotes[Math.floor(Math.random() * quotes.length)];
+      resultDiv.classList.remove("bounce");
+      resultDiv.innerHTML = `
+        <img src="${randomResult.img}" alt="${randomResult.name}">
+        <div class="quote">${randomQuote}</div>
+        <div class="name">${randomResult.name}</div>
+      `;
+      bgm.pause();
+      resultSound.currentTime = 0;
+      resultSound.play();
+    }
+  </script>
+</body>
+</html>
